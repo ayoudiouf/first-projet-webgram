@@ -1,0 +1,148 @@
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center flex-wrap grid-margin mb-1">
+  <nav class="page-breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item active"><a>Liste des agents</a></li>
+    </ol>
+  </nav>
+  <div class="d-flex gap-2">
+    <button type="button" class="btn btn-secondary btn-icon" (click)="openSearch(agentModal)" title="Rechercher">
+      <i class="feather icon-search"></i>
+    </button>
+    <button type="button" class="btn btn-primary btn-icon-text" (click)="openAddAgent(agentModal)">
+      <i class="feather icon-plus-circle"></i>&nbsp;&nbsp; Nouvel agent
+    </button>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card mt-4">
+  <div class="card-body p-0">
+    <section class="table-container mat-elevation-z8" tabindex="0">
+      <table mat-table [dataSource]="dataSource?.payload">
+
+        <ng-container matColumnDef="nom">
+          <th mat-header-cell *matHeaderCellDef class="table-head-text">Nom</th>
+          <td mat-cell *matCellDef="let a">{{ a?.nom }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="prenom">
+          <th mat-header-cell *matHeaderCellDef class="table-head-text">Prénom</th>
+          <td mat-cell *matCellDef="let a">{{ a?.prenom }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="matricule">
+          <th mat-header-cell *matHeaderCellDef class="table-head-text">Matricule</th>
+          <td mat-cell *matCellDef="let a">{{ a?.matricule }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="email">
+          <th mat-header-cell *matHeaderCellDef class="table-head-text">Email</th>
+          <td mat-cell *matCellDef="let a">{{ a?.email }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="age">
+          <th mat-header-cell *matHeaderCellDef class="table-head-text text-center">Âge</th>
+          <td mat-cell *matCellDef="let a" class="text-center">{{ a?.age }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="dateNaissance">
+          <th mat-header-cell *matHeaderCellDef class="table-head-text text-center">Date de naissance</th>
+          <td mat-cell *matCellDef="let a" class="text-center">{{ a?.dateNaissance | date:'dd/MM/yyyy' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="sexe">
+          <th mat-header-cell *matHeaderCellDef class="table-head-text text-center">Sexe</th>
+          <td mat-cell *matCellDef="let a" class="text-center">{{ a?.sexe?.description }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="telephone">
+          <th mat-header-cell *matHeaderCellDef class="table-head-text text-center">Téléphone</th>
+          <td mat-cell *matCellDef="let a" class="text-center">{{ a?.telephone }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="statutAgent">
+          <th mat-header-cell *matHeaderCellDef class="table-head-text text-center">Statut</th>
+          <td mat-cell *matCellDef="let a" class="text-center">{{ a?.statutAgent?.description }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="notes">
+          <th mat-header-cell *matHeaderCellDef class="table-head-text text-center">Notes</th>
+          <td mat-cell *matCellDef="let a" class="text-center">{{ a?.notes }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef class="table-head-text">Description</th>
+          <td mat-cell *matCellDef="let a">{{ a?.description }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions" stickyEnd>
+          <th mat-header-cell *matHeaderCellDef class="table-head-text">Actions</th>
+          <td mat-cell *matCellDef="let a">
+            <button mat-icon-button [matMenuTriggerFor]="menu">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #menu="matMenu">
+              <button mat-menu-item (click)="openEditAgent(agentModal, a)">
+                <mat-icon>edit</mat-icon>
+                <span>Modifier</span>
+              </button>
+              <button mat-menu-item (click)="deleteAgent(a)">
+                <mat-icon>delete</mat-icon>
+                <span>Supprimer</span>
+              </button>
+            </mat-menu>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true" class="table-head-bg"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+
+      <span *ngIf="!loadingIndicator && dataSource?.payload?.length === 0" class="paginate text-danger mt-4 d-block text-center">
+        Aucun agent trouvé
+      </span>
+
+      <div class="d-flex justify-content-center align-items-center paginate mt-4">
+        <div class="d-flex align-items-center me-3">
+          <label class="form-label me-2 mb-0">Par page :</label>
+          <select class="form-select form-select-sm" style="width: auto;"
+                  [(ngModel)]="pageOptions.size" (change)="getAllAgents()">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+        <ngb-pagination
+          [collectionSize]="dataSource?.metadata?.totalElements"
+          [page]="pageOptions.page + 1"
+          [pageSize]="pageOptions.size"
+          [maxSize]="5"
+          (pageChange)="paginate($event)"
+          size="sm"
+          [rotate]="true"
+          [ellipses]="true"
+          [boundaryLinks]="true">
+        </ngb-pagination>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Modal Ajout / Modification / Recherche -->
+<ng-template #agentModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title">
+      {{ isSearchMode ? 'Recherche Agent' : (agentToUpdate ? 'Modifier Agent' : 'Nouvel Agent') }}
+    </h5>
+    <button type="button" class="btn-close" (click)="modal.close()" aria-label="Close"></button>
+  </div>
+  <div class="modal-body">
+    <app-add-agent
+      [agentToUpdate]="agentToUpdate"
+      [isSearch]="isSearchMode"
+      (submitted)="onSubmitted()">
+    </app-add-agent>
+  </div>
+</ng-template>

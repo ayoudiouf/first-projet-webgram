@@ -1,0 +1,72 @@
+<form [formGroup]="form" (ngSubmit)="save()">
+  <div class="row">
+<div class="col-md-4 mb-3">
+      <label class="form-label">Matricule <span class="text-danger">*</span></label>
+      <input type="text" class="form-control" formControlName="matricule" placeholder="Matricule">
+    </div>
+    <div class="col-md-4 mb-3">
+      <label class="form-label">Nom <span class="text-danger">*</span></label>
+      <input type="text" class="form-control" formControlName="nom" placeholder="Nom">
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <label class="form-label">Prénom</label>
+      <input type="text" class="form-control" formControlName="prenom" placeholder="Prénom">
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <label class="form-label">Email <span class="text-danger">*</span></label>
+      <input type="email" class="form-control" formControlName="email" placeholder="Email">
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <label class="form-label">Téléphone <span class="text-danger">*</span></label>
+      <input type="text" class="form-control" formControlName="telephone" placeholder="Téléphone">
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <label class="form-label">Âge</label>
+      <input type="number" class="form-control" formControlName="age" placeholder="Âge" min="0">
+    </div>
+
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Date de naissance <span class="text-danger">*</span></label>
+      <input type="date" class="form-control" formControlName="dateNaissance">
+    </div>
+
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Notes</label>
+      <input type="number" class="form-control" formControlName="notes" placeholder="Notes" min="0" max="20" step="0.1">
+    </div>
+
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Sexe</label>
+      <select class="form-select" formControlName="sexe">
+        <option value="">-- Sélectionner --</option>
+        <option *ngFor="let s of sexeOptions" [value]="s.name">{{ s.description }}</option>
+      </select>
+    </div>
+
+    <div class="col-md-6 mb-3">
+      <label class="form-label">Statut</label>
+      <select class="form-select" formControlName="statutAgent">
+        <option value="">-- Sélectionner --</option>
+        <option *ngFor="let s of statutOptions" [value]="s.name">{{ s.description }}</option>
+      </select>
+    </div>
+
+    <div class="col-12 mb-3">
+      <label class="form-label">Description</label>
+      <textarea class="form-control" formControlName="description" rows="2" placeholder="Description"></textarea>
+    </div>
+
+  </div>
+
+  <div class="d-flex justify-content-end gap-2 mt-2">
+    <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+    <button type="submit" class="btn btn-primary" [disabled]="form.invalid">
+      <ng-container *ngIf="isSearch">Rechercher</ng-container>
+      <ng-container *ngIf="!isSearch">{{ isEditMode ? 'Modifier' : 'Enregistrer' }}</ng-container>
+    </button>
+  </div>
+</form>
